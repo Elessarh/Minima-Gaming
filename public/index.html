@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- Background animé -->
+  <div class="bg-particles" id="bg-particles"></div>
   <!-- ============================================================ -->
   <!-- ÉCRAN D'ACCUEIL                                              -->
   <!-- ============================================================ -->
@@ -130,6 +132,14 @@
         </div>
       </div>
 
+      <!-- Timer -->
+      <div class="timer-bar-container" id="timer-container" style="display:none;">
+        <div class="timer-bar">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+        <span class="timer-text" id="timer-text">60s</span>
+      </div>
+
       <!-- Zone d'état -->
       <div class="game-status" id="game-status">
         <p>Choisis ta meilleure carte !</p>
@@ -167,6 +177,13 @@
         <p class="winner-name" id="round-winner-name">...</p>
         <p class="winner-label">remporte ce round !</p>
       </div>
+
+      <!-- Toutes les réponses du round -->
+      <div class="all-submissions" id="all-submissions">
+        <h3>Toutes les réponses :</h3>
+        <div class="all-submissions-list" id="all-submissions-list"></div>
+      </div>
+
       <button id="btn-next-round" class="btn btn-primary btn-large" style="display:none;">
         Round suivant
       </button>

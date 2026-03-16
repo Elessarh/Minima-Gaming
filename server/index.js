@@ -20,6 +20,7 @@ const {
   reconnectPlayer,
   getPublicGameState,
   addCustomCards,
+  forceEndPlaying,
 } = require('./gameLogic');
 
 const app = express();
@@ -40,6 +41,44 @@ app.get('/', (req, res) => {
 
 // Map pour tracker socket -> game
 const socketToGame = new Map();
+// Map pour tracker les timers par code de partie
+const gameTimers = new Map();
+
+// Démarre un timer pour la phase de jeu
+function startPlayTimer(code) {
+  clearPlayTimer(code);
+  const game = games.get(code);
+  if (!game) return;
+
+  game.timerEnd = Date.now() + game.timerDuration * 1000;
+
+  const timerId = setTimeout(() => {
+    const g = games.get(code);
+    if (!g || g.state !== 'playing') return;
+
+    const result = forceEndPlaying(g);
+    if (result.success) {
+      g.timerEnd = null;
+      const submissions = getSubmissions(g);
+      io.to(code).emit('judgingPhase', {
+        gameState: getPublicGameState(g),
+        submissions,
+      });
+    }
+  }, game.timerDuration * 1000);
+
+  gameTimers.set(code, timerId);
+}
+
+function clearPlayTimer(code) {
+  const timerId = gameTimers.get(code);
+  if (timerId) {
+    clearTimeout(timerId);
+    gameTimers.delete(code);
+  }
+  const game = games.get(code);
+  if (game) game.timerEnd = null;
+}
 
 // ============================================================
 // GESTION DES CONNEXIONS SOCKET.IO
@@ -105,6 +144,7 @@ io.on('connection', (socket) => {
         hand: player.hand,
       });
     });
+    startPlayTimer(code);
     console.log(`Partie ${code} démarrée !`);
   });
 
@@ -129,6 +169,7 @@ io.on('connection', (socket) => {
 
     // Si tous ont joué, passer au jugement
     if (result.allSubmitted) {
+      clearPlayTimer(code);
       const submissions = getSubmissions(game);
       io.to(code).emit('judgingPhase', {
         gameState: getPublicGameState(game),
@@ -149,9 +190,22 @@ io.on('connection', (socket) => {
       return;
     }
 
+    // Construire la liste de toutes les soumissions avec les noms des joueurs
+    const allSubmissions = [];
+    game.submissions.forEach((card, playerId) => {
+      const p = game.players.find(pl => pl.id === playerId);
+      allSubmissions.push({
+        playerId,
+        playerName: p ? p.name : '???',
+        card,
+        isWinner: playerId === winnerId,
+      });
+    });
+
     io.to(code).emit('roundResult', {
       gameState: getPublicGameState(game),
       roundWinner: result.roundWinner,
+      allSubmissions,
     });
   });
 
@@ -165,6 +219,7 @@ io.on('connection', (socket) => {
     const result = nextRound(game);
 
     if (result.gameOver) {
+      clearPlayTimer(code);
       io.to(code).emit('gameOver', {
         gameState: getPublicGameState(game),
       });
@@ -176,6 +231,7 @@ io.on('connection', (socket) => {
           hand: player.hand,
         });
       });
+      startPlayTimer(code);
     }
   });
 

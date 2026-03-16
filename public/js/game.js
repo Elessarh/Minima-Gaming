@@ -16,6 +16,7 @@ let isHost = false;
 let currentGameState = null;
 let customCardType = 'black';
 let maxRounds = 10;
+let timerInterval = null;
 
 // ============================================================
 // ÉLÉMENTS DOM
@@ -61,9 +62,13 @@ const els = {
   submissionsList: document.getElementById('submissions-list'),
   handArea: document.getElementById('hand-area'),
   handCards: document.getElementById('hand-cards'),
+  timerContainer: document.getElementById('timer-container'),
+  timerFill: document.getElementById('timer-fill'),
+  timerText: document.getElementById('timer-text'),
   resultBlackCard: document.getElementById('result-black-card'),
   resultWhiteCard: document.getElementById('result-white-card'),
   roundWinnerName: document.getElementById('round-winner-name'),
+  allSubmissionsList: document.getElementById('all-submissions-list'),
   btnNextRound: document.getElementById('btn-next-round'),
   nextRoundWait: document.getElementById('next-round-wait'),
   finalWinnerName: document.getElementById('final-winner-name'),
@@ -72,6 +77,27 @@ const els = {
   btnBackHome: document.getElementById('btn-back-home'),
   toast: document.getElementById('toast'),
 };
+
+// ============================================================
+// PARTICULES DE FOND
+// ============================================================
+function initParticles() {
+  const container = document.getElementById('bg-particles');
+  if (!container) return;
+  const symbols = ['?', '!', '...', '____', '*', '#', '&'];
+  for (let i = 0; i < 20; i++) {
+    const span = document.createElement('span');
+    span.className = 'particle';
+    span.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    span.style.left = Math.random() * 100 + '%';
+    span.style.animationDuration = (15 + Math.random() * 20) + 's';
+    span.style.animationDelay = -(Math.random() * 30) + 's';
+    span.style.fontSize = (12 + Math.random() * 18) + 'px';
+    span.style.opacity = (0.03 + Math.random() * 0.06);
+    container.appendChild(span);
+  }
+}
+initParticles();
 
 // ============================================================
 // NAVIGATION ENTRE ÉCRANS
@@ -93,10 +119,54 @@ function showToast(message, type = 'info') {
 }
 
 // ============================================================
+// TIMER
+// ============================================================
+function startTimer(timerEnd) {
+  stopTimer();
+  if (!timerEnd) return;
+
+  els.timerContainer.style.display = 'flex';
+
+  timerInterval = setInterval(() => {
+    const now = Date.now();
+    const remaining = Math.max(0, timerEnd - now);
+    const seconds = Math.ceil(remaining / 1000);
+    const totalDuration = 60;
+    const percent = (remaining / (totalDuration * 1000)) * 100;
+
+    els.timerText.textContent = seconds + 's';
+    els.timerFill.style.width = percent + '%';
+
+    // Changer la couleur quand le temps est bas
+    if (seconds <= 10) {
+      els.timerFill.classList.add('timer-critical');
+      els.timerFill.classList.remove('timer-warning');
+    } else if (seconds <= 20) {
+      els.timerFill.classList.add('timer-warning');
+      els.timerFill.classList.remove('timer-critical');
+    } else {
+      els.timerFill.classList.remove('timer-warning', 'timer-critical');
+    }
+
+    if (remaining <= 0) {
+      stopTimer();
+    }
+  }, 200);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  els.timerContainer.style.display = 'none';
+  els.timerFill.classList.remove('timer-warning', 'timer-critical');
+}
+
+// ============================================================
 // ÉCRAN D'ACCUEIL - EVENTS
 // ============================================================
 
-// Activer/désactiver les boutons
 function updateHomeButtons() {
   const nameValid = els.playerName.value.trim().length >= 2;
   els.btnCreate.disabled = !nameValid;
@@ -109,14 +179,12 @@ els.roomCode.addEventListener('input', () => {
   updateHomeButtons();
 });
 
-// Créer une partie
 els.btnCreate.addEventListener('click', () => {
   myName = els.playerName.value.trim();
   if (myName.length < 2) return;
   socket.emit('createGame', { playerName: myName });
 });
 
-// Rejoindre
 els.btnJoin.addEventListener('click', () => {
   myName = els.playerName.value.trim();
   const code = els.roomCode.value.trim();
@@ -124,7 +192,6 @@ els.btnJoin.addEventListener('click', () => {
   socket.emit('joinGame', { code, playerName: myName });
 });
 
-// Entrée pour rejoindre
 els.roomCode.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') els.btnJoin.click();
 });
@@ -160,7 +227,6 @@ els.btnRoundsPlus.addEventListener('click', () => {
   socket.emit('setMaxRounds', { maxRounds });
 });
 
-// Cartes personnalisées
 els.btnCustomCards.addEventListener('click', () => {
   els.customCardsModal.style.display = 'flex';
 });
@@ -212,7 +278,6 @@ function updateLobby(gameState) {
     els.playerList.appendChild(li);
   });
 
-  // Afficher les settings si host
   if (isHost) {
     els.hostSettings.style.display = 'block';
     els.btnStart.style.display = gameState.players.length >= 3 ? 'block' : 'none';
@@ -247,9 +312,14 @@ function updateGameScreen(gameState) {
 
   const amJudge = gameState.judgeId === myId;
 
-  // Statut
   if (gameState.state === 'playing') {
     els.submissionsArea.style.display = 'none';
+
+    // Timer
+    if (gameState.timerEnd) {
+      startTimer(gameState.timerEnd);
+    }
+
     if (amJudge) {
       els.gameStatus.innerHTML = '<p class="status-judge">Tu es le JUGE ! Attends les réponses...</p>';
       els.handArea.style.display = 'none';
@@ -291,6 +361,8 @@ function playCard(card) {
 
 function showJudgingPhase(gameState, submissions) {
   currentGameState = gameState;
+  stopTimer();
+
   const amJudge = gameState.judgeId === myId;
 
   els.submissionsArea.style.display = 'block';
@@ -323,14 +395,31 @@ function showJudgingPhase(gameState, submissions) {
 }
 
 // ============================================================
-// RÉSULTAT DU ROUND
+// RÉSULTAT DU ROUND - avec toutes les cartes visibles
 // ============================================================
 
-function showRoundResult(gameState, roundWinner) {
+function showRoundResult(gameState, roundWinner, allSubmissions) {
   currentGameState = gameState;
+  stopTimer();
+
   els.resultBlackCard.querySelector('.black-card-text').textContent = roundWinner.blackCard;
   els.resultWhiteCard.querySelector('.white-card-text').textContent = roundWinner.card;
   els.roundWinnerName.textContent = roundWinner.playerName;
+
+  // Afficher TOUTES les soumissions avec le nom de chaque joueur
+  els.allSubmissionsList.innerHTML = '';
+  if (allSubmissions && allSubmissions.length > 0) {
+    allSubmissions.forEach((sub, i) => {
+      const div = document.createElement('div');
+      div.className = 'all-sub-card' + (sub.isWinner ? ' all-sub-winner' : '');
+      div.style.animationDelay = `${i * 0.1}s`;
+      div.innerHTML = `
+        <div class="all-sub-player">${sub.isWinner ? '👑 ' : ''}${escapeHtml(sub.playerName)}</div>
+        <div class="all-sub-text">${escapeHtml(sub.card)}</div>
+      `;
+      els.allSubmissionsList.appendChild(div);
+    });
+  }
 
   if (isHost) {
     els.btnNextRound.style.display = 'block';
@@ -353,10 +442,11 @@ els.btnNextRound.addEventListener('click', () => {
 
 function showGameOver(gameState) {
   currentGameState = gameState;
+  stopTimer();
+
   const winner = gameState.players.find(p => p.id === gameState.winnerId);
   els.finalWinnerName.textContent = winner ? winner.name : 'Personne';
 
-  // Classement final trié par score
   const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
   els.finalScoreList.innerHTML = '';
   sorted.forEach((p, i) => {
@@ -451,8 +541,8 @@ socket.on('judgingPhase', ({ gameState, submissions }) => {
   showJudgingPhase(gameState, submissions);
 });
 
-socket.on('roundResult', ({ gameState, roundWinner }) => {
-  showRoundResult(gameState, roundWinner);
+socket.on('roundResult', ({ gameState, roundWinner, allSubmissions }) => {
+  showRoundResult(gameState, roundWinner, allSubmissions);
 });
 
 socket.on('newRound', ({ gameState, hand }) => {
@@ -468,6 +558,7 @@ socket.on('gameOver', ({ gameState }) => {
 });
 
 socket.on('backToLobby', (gameState) => {
+  stopTimer();
   showScreen('lobby');
   updateLobby(gameState);
   showToast('Nouvelle partie !', 'success');

@@ -55,6 +55,9 @@ function createGame(hostId, hostName) {
     winnerId: null,
     roundWinner: null,
     customCards: { black: [], white: [] },
+    timer: null,
+    timerDuration: 60,
+    timerEnd: null,
   };
   games.set(code, game);
   return game;
@@ -274,6 +277,29 @@ function reconnectPlayer(game, playerId) {
   return { error: 'Joueur non trouvé dans cette partie' };
 }
 
+// Forcer la fin de la phase de jeu (timer expiré)
+function forceEndPlaying(game) {
+  if (game.state !== 'playing') return { error: 'Pas en phase de jeu' };
+
+  // Joueurs qui n'ont pas soumis : on joue une carte aléatoire pour eux
+  game.players.forEach((player, i) => {
+    if (i === game.judgeIndex) return;
+    if (!player.connected) return;
+    if (game.submissions.has(player.id)) return;
+
+    // Jouer une carte aléatoire de leur main
+    if (player.hand.length > 0) {
+      const randomIndex = Math.floor(Math.random() * player.hand.length);
+      const randomCard = player.hand[randomIndex];
+      player.hand.splice(randomIndex, 1);
+      game.submissions.set(player.id, randomCard);
+    }
+  });
+
+  game.state = 'judging';
+  return { success: true };
+}
+
 // Obtenir l'état public du jeu (sans infos cachées)
 function getPublicGameState(game) {
   return {
@@ -296,6 +322,7 @@ function getPublicGameState(game) {
     expectedCount: game.players.filter((p, i) => i !== game.judgeIndex && p.connected).length,
     roundWinner: game.roundWinner,
     winnerId: game.winnerId,
+    timerEnd: game.timerEnd,
   };
 }
 
@@ -323,4 +350,5 @@ module.exports = {
   getPublicGameState,
   addCustomCards,
   dealWhiteCards,
+  forceEndPlaying,
 };
