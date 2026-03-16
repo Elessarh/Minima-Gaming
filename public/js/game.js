@@ -23,18 +23,18 @@ let selectedAvatar = 0;
 // AVATARS
 // ============================================================
 const AVATARS = [
-  { name: "Shrek", emoji: "🟢" },
-  { name: "Goku", emoji: "🔵" },
-  { name: "Pikachu", emoji: "⚡" },
-  { name: "Mario", emoji: "🍄" },
-  { name: "Naruto", emoji: "🍥" },
-  { name: "Deadpool", emoji: "🔴" },
-  { name: "Batman", emoji: "🦇" },
-  { name: "Joker", emoji: "🃏" },
-  { name: "Luffy", emoji: "🏴‍☠️" },
-  { name: "Bob", emoji: "🧽" },
-  { name: "Thanos", emoji: "💎" },
-  { name: "Vador", emoji: "⚫" },
+  { name: "Shrek", emoji: "🟢", img: "/img/avatars/shrek.png" },
+  { name: "Goku", emoji: "🔵", img: "/img/avatars/goku.png" },
+  { name: "Pikachu", emoji: "⚡", img: "/img/avatars/pikachu.png" },
+  { name: "Mario", emoji: "🍄", img: "/img/avatars/mario.png" },
+  { name: "Naruto", emoji: "🍥", img: "/img/avatars/naruto.png" },
+  { name: "Deadpool", emoji: "🔴", img: "/img/avatars/deadpool.png" },
+  { name: "Batman", emoji: "🦇", img: "/img/avatars/batman.png" },
+  { name: "Joker", emoji: "🃏", img: "/img/avatars/joker.png" },
+  { name: "Luffy", emoji: "🏴‍☠️", img: "/img/avatars/luffy.png" },
+  { name: "Bob", emoji: "🧽", img: "/img/avatars/spongebob.png" },
+  { name: "Thanos", emoji: "💎", img: "/img/avatars/thanos.png" },
+  { name: "Vador", emoji: "⚫", img: "/img/avatars/vader.png" },
 ];
 
 // ============================================================
@@ -127,7 +127,7 @@ function initAvatarGrid() {
   AVATARS.forEach((avatar, i) => {
     const div = document.createElement('div');
     div.className = 'avatar-option' + (i === 0 ? ' selected' : '');
-    div.innerHTML = `<span class="avatar-emoji">${avatar.emoji}</span><span class="avatar-name">${avatar.name}</span>`;
+    div.innerHTML = `<img class="avatar-img-preview" src="${avatar.img}" alt="${avatar.name}" onerror="this.outerHTML='<span class=\\'avatar-emoji\\'>${avatar.emoji}</span>'"><span class="avatar-name">${avatar.name}</span>`;
     div.addEventListener('click', () => {
       selectedAvatar = i;
       grid.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
@@ -503,7 +503,7 @@ function showGameOver(gameState) {
   showConfetti();
 
   const winner = gameState.players.find(p => p.id === gameState.winnerId);
-  els.finalWinnerName.textContent = winner ? `${getAvatarFromPlayer(winner)} ${winner.name}` : 'Personne';
+  els.finalWinnerName.innerHTML = winner ? `${getAvatarFromPlayer(winner)} ${escapeHtml(winner.name)}` : 'Personne';
 
   const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
   els.finalScoreList.innerHTML = '';
@@ -755,7 +755,8 @@ function escapeHtml(text) {
 
 function getAvatar(avatarIndex) {
   const av = AVATARS[avatarIndex];
-  return av ? av.emoji : '😈';
+  if (!av) return '<span class="avatar-emoji-fallback">😈</span>';
+  return `<img class="avatar-img-inline" src="${av.img}" alt="${av.name}" onerror="this.outerHTML='${av.emoji}'">`;
 }
 
 function getAvatarFromPlayer(player) {
