@@ -1,5 +1,5 @@
 // ============================================================
-// CARTES ABSURDES - Client JavaScript
+// MINIMA ABSURDA - Client JavaScript
 // Gère toute l'interactivité et la communication Socket.io
 // ============================================================
 
@@ -17,6 +17,25 @@ let currentGameState = null;
 let customCardType = 'black';
 let maxRounds = 10;
 let timerInterval = null;
+let selectedAvatar = 0;
+
+// ============================================================
+// AVATARS
+// ============================================================
+const AVATARS = [
+  { name: "Shrek", emoji: "🟢" },
+  { name: "Goku", emoji: "🔵" },
+  { name: "Pikachu", emoji: "⚡" },
+  { name: "Mario", emoji: "🍄" },
+  { name: "Naruto", emoji: "🍥" },
+  { name: "Deadpool", emoji: "🔴" },
+  { name: "Batman", emoji: "🦇" },
+  { name: "Joker", emoji: "🃏" },
+  { name: "Luffy", emoji: "🏴‍☠️" },
+  { name: "Bob", emoji: "🧽" },
+  { name: "Thanos", emoji: "💎" },
+  { name: "Vador", emoji: "⚫" },
+];
 
 // ============================================================
 // ÉLÉMENTS DOM
@@ -100,11 +119,35 @@ function initParticles() {
 initParticles();
 
 // ============================================================
+// AVATAR GRID INITIALIZATION
+// ============================================================
+function initAvatarGrid() {
+  const grid = document.getElementById('avatar-grid');
+  if (!grid) return;
+  AVATARS.forEach((avatar, i) => {
+    const div = document.createElement('div');
+    div.className = 'avatar-option' + (i === 0 ? ' selected' : '');
+    div.innerHTML = `<span class="avatar-emoji">${avatar.emoji}</span><span class="avatar-name">${avatar.name}</span>`;
+    div.addEventListener('click', () => {
+      selectedAvatar = i;
+      grid.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+      div.classList.add('selected');
+    });
+    grid.appendChild(div);
+  });
+}
+initAvatarGrid();
+
+// ============================================================
 // NAVIGATION ENTRE ÉCRANS
 // ============================================================
 function showScreen(name) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
-  screens[name].classList.add('active');
+  const target = screens[name];
+  target.classList.add('active');
+  target.classList.remove('phase-transition');
+  void target.offsetWidth;
+  target.classList.add('phase-transition');
 }
 
 // ============================================================
@@ -141,11 +184,16 @@ function startTimer(timerEnd) {
     if (seconds <= 10) {
       els.timerFill.classList.add('timer-critical');
       els.timerFill.classList.remove('timer-warning');
+      els.timerText.classList.add('timer-text-critical');
+      els.timerText.classList.remove('timer-text-warning');
     } else if (seconds <= 20) {
       els.timerFill.classList.add('timer-warning');
       els.timerFill.classList.remove('timer-critical');
+      els.timerText.classList.add('timer-text-warning');
+      els.timerText.classList.remove('timer-text-critical');
     } else {
       els.timerFill.classList.remove('timer-warning', 'timer-critical');
+      els.timerText.classList.remove('timer-text-warning', 'timer-text-critical');
     }
 
     if (remaining <= 0) {
@@ -161,6 +209,7 @@ function stopTimer() {
   }
   els.timerContainer.style.display = 'none';
   els.timerFill.classList.remove('timer-warning', 'timer-critical');
+  els.timerText.classList.remove('timer-text-warning', 'timer-text-critical');
 }
 
 // ============================================================
@@ -182,14 +231,14 @@ els.roomCode.addEventListener('input', () => {
 els.btnCreate.addEventListener('click', () => {
   myName = els.playerName.value.trim();
   if (myName.length < 2) return;
-  socket.emit('createGame', { playerName: myName });
+  socket.emit('createGame', { playerName: myName, avatarIndex: selectedAvatar });
 });
 
 els.btnJoin.addEventListener('click', () => {
   myName = els.playerName.value.trim();
   const code = els.roomCode.value.trim();
   if (myName.length < 2 || code.length < 4) return;
-  socket.emit('joinGame', { code, playerName: myName });
+  socket.emit('joinGame', { code, playerName: myName, avatarIndex: selectedAvatar });
 });
 
 els.roomCode.addEventListener('keydown', (e) => {
@@ -266,13 +315,13 @@ function updateLobby(gameState) {
   els.playerCount.textContent = gameState.players.length;
   els.playerList.innerHTML = '';
 
-  gameState.players.forEach((p, i) => {
+  gameState.players.forEach((p) => {
     const li = document.createElement('li');
     li.className = 'player-item' + (p.id === myId ? ' player-me' : '') + (!p.connected ? ' player-disconnected' : '');
     li.innerHTML = `
-      <span class="player-avatar">${getAvatar(i)}</span>
+      <span class="player-avatar-img">${getAvatarFromPlayer(p)}</span>
       <span class="player-name-text">${escapeHtml(p.name)}</span>
-      ${i === 0 ? '<span class="host-badge">Hôte</span>' : ''}
+      ${p.id === gameState.players[0]?.id ? '<span class="host-badge">Hôte</span>' : ''}
       ${!p.connected ? '<span class="dc-badge">Déconnecté</span>' : ''}
     `;
     els.playerList.appendChild(li);
@@ -304,11 +353,12 @@ function updateGameScreen(gameState) {
   els.maxRounds.textContent = gameState.maxRounds;
   els.judgeName.textContent = gameState.judgeName || '...';
 
-  // Carte noire
+  // Carte noire avec flip animation
   const blackText = gameState.currentBlackCard || '...';
   els.blackCard.querySelector('.black-card-text').textContent = blackText;
-  els.blackCard.classList.add('card-enter');
-  setTimeout(() => els.blackCard.classList.remove('card-enter'), 500);
+  els.blackCard.classList.remove('black-card-flip');
+  void els.blackCard.offsetWidth; // force reflow
+  els.blackCard.classList.add('black-card-flip');
 
   const amJudge = gameState.judgeId === myId;
 
@@ -406,6 +456,13 @@ function showRoundResult(gameState, roundWinner, allSubmissions) {
   els.resultWhiteCard.querySelector('.white-card-text').textContent = roundWinner.card;
   els.roundWinnerName.textContent = roundWinner.playerName;
 
+  // Glow animation sur la carte gagnante
+  els.resultWhiteCard.classList.add('winner-glow');
+  setTimeout(() => els.resultWhiteCard.classList.remove('winner-glow'), 5000);
+
+  // Confettis !
+  showConfetti();
+
   // Afficher TOUTES les soumissions avec le nom de chaque joueur
   els.allSubmissionsList.innerHTML = '';
   if (allSubmissions && allSubmissions.length > 0) {
@@ -443,9 +500,10 @@ els.btnNextRound.addEventListener('click', () => {
 function showGameOver(gameState) {
   currentGameState = gameState;
   stopTimer();
+  showConfetti();
 
   const winner = gameState.players.find(p => p.id === gameState.winnerId);
-  els.finalWinnerName.textContent = winner ? winner.name : 'Personne';
+  els.finalWinnerName.textContent = winner ? `${getAvatarFromPlayer(winner)} ${winner.name}` : 'Personne';
 
   const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
   els.finalScoreList.innerHTML = '';
@@ -453,7 +511,7 @@ function showGameOver(gameState) {
     const li = document.createElement('li');
     li.className = i === 0 ? 'first-place' : '';
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
-    li.innerHTML = `<span class="rank">${medal}</span> <span class="name">${escapeHtml(p.name)}</span> <span class="score">${p.score} pts</span>`;
+    li.innerHTML = `<span class="rank">${medal}</span> <span class="name">${getAvatarFromPlayer(p)} ${escapeHtml(p.name)}</span> <span class="score">${p.score} pts</span>`;
     els.finalScoreList.appendChild(li);
   });
 
@@ -487,7 +545,7 @@ function updateScoreboard(gameState) {
   els.scoreList.innerHTML = '';
   sorted.forEach(p => {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span>${p.score} pts</span>`;
+    li.innerHTML = `<span><span class="score-avatar">${getAvatarFromPlayer(p)}</span>${escapeHtml(p.name)}</span><span>${p.score} pts</span>`;
     els.scoreList.appendChild(li);
   });
 }
@@ -527,8 +585,10 @@ socket.on('gameUpdated', (gameState) => {
 socket.on('gameStarted', ({ gameState, hand }) => {
   myHand = hand;
   showScreen('game');
-  updateGameScreen(gameState);
-  renderHand();
+  showDealerAnimation(() => {
+    updateGameScreen(gameState);
+    renderHand();
+  });
   showToast('La partie commence !', 'success');
 });
 
@@ -569,6 +629,18 @@ socket.on('customCardsAdded', ({ type, count }) => {
   showToast(`${count} carte(s) ${label} ajoutée(s) !`, 'success');
 });
 
+socket.on('playerLeft', ({ playerName, hostTransferred, judgeTransferred }) => {
+  showToast(`${playerName} a quitté la partie`, 'info');
+  if (judgeTransferred) {
+    showToast('Le juge a changé !', 'info');
+  }
+});
+
+socket.on('youAreHost', () => {
+  isHost = true;
+  showToast('Tu es maintenant l\'hôte !', 'success');
+});
+
 socket.on('error', ({ message }) => {
   showToast(message, 'error');
 });
@@ -584,6 +656,94 @@ socket.on('connect', () => {
 });
 
 // ============================================================
+// ANIMATIONS
+// ============================================================
+
+function showDealerAnimation(callback) {
+  const overlay = document.createElement('div');
+  overlay.className = 'dealer-overlay';
+  overlay.innerHTML = `
+    <div class="dealer-emoji">🃏</div>
+    <div class="dealer-text">Le croupier distribue les cartes...</div>
+  `;
+  document.body.appendChild(overlay);
+
+  // Lancer des cartes qui volent
+  const cardCount = 8;
+  for (let i = 0; i < cardCount; i++) {
+    setTimeout(() => {
+      const card = document.createElement('div');
+      const isBlack = i === 0;
+      card.className = `flying-card ${isBlack ? 'flying-card-black' : 'flying-card-white'}`;
+      card.innerHTML = `<div class="flying-card-content">${isBlack ? '?' : '!'}</div>`;
+
+      // Position de départ : centre
+      const startX = window.innerWidth / 2 - 30;
+      const startY = window.innerHeight / 2 - 40;
+      card.style.left = startX + 'px';
+      card.style.top = startY + 'px';
+
+      // Trajectoire aléatoire
+      const angle = (i / cardCount) * Math.PI * 2;
+      const dist = 150 + Math.random() * 200;
+      const txMid = Math.cos(angle) * dist;
+      const tyMid = Math.sin(angle) * dist - 50;
+      const txEnd = Math.cos(angle) * (dist + 100);
+      const tyEnd = Math.sin(angle) * (dist + 100) + 100;
+      const rotMid = (Math.random() - 0.5) * 40;
+      const rotEnd = (Math.random() - 0.5) * 80;
+
+      card.style.setProperty('--tx-mid', txMid + 'px');
+      card.style.setProperty('--ty-mid', tyMid + 'px');
+      card.style.setProperty('--tx-end', txEnd + 'px');
+      card.style.setProperty('--ty-end', tyEnd + 'px');
+      card.style.setProperty('--rot-mid', rotMid + 'deg');
+      card.style.setProperty('--rot-end', rotEnd + 'deg');
+      card.style.animation = `flyCard 1.2s ease forwards`;
+
+      document.body.appendChild(card);
+      setTimeout(() => card.remove(), 1300);
+    }, i * 150);
+  }
+
+  // Retirer l'overlay et lancer le callback
+  setTimeout(() => {
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.3s';
+    setTimeout(() => {
+      overlay.remove();
+      if (callback) callback();
+    }, 300);
+  }, 2000);
+}
+
+function showConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+
+  const colors = ['#e94560', '#ffd700', '#2ecc71', '#3498db', '#e74c3c', '#9b59b6', '#ff6b81', '#f39c12'];
+  const shapes = ['square', 'circle'];
+
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.backgroundColor = color;
+    piece.style.borderRadius = shape === 'circle' ? '50%' : '2px';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = Math.random() * 1.5 + 's';
+    container.appendChild(piece);
+  }
+
+  setTimeout(() => container.remove(), 5000);
+}
+
+// ============================================================
 // UTILITAIRES
 // ============================================================
 
@@ -593,7 +753,11 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-const avatars = ['😈', '🤡', '👻', '💀', '🎃', '👽', '🤖', '🦹', '🧙', '🐸'];
-function getAvatar(index) {
-  return avatars[index % avatars.length];
+function getAvatar(avatarIndex) {
+  const av = AVATARS[avatarIndex];
+  return av ? av.emoji : '😈';
+}
+
+function getAvatarFromPlayer(player) {
+  return getAvatar(player.avatarIndex != null ? player.avatarIndex : 0);
 }

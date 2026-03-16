@@ -1,5 +1,5 @@
 // ============================================================
-// CARTES ABSURDES - Serveur principal
+// MINIMA ABSURDA - Serveur principal
 // Express + Socket.io pour le multijoueur temps réel
 // ============================================================
 
@@ -88,8 +88,8 @@ io.on('connection', (socket) => {
   console.log(`Joueur connecté: ${socket.id}`);
 
   // --- CRÉER UNE PARTIE ---
-  socket.on('createGame', ({ playerName }) => {
-    const game = createGame(socket.id, playerName);
+  socket.on('createGame', ({ playerName, avatarIndex }) => {
+    const game = createGame(socket.id, playerName, avatarIndex);
     socket.join(game.code);
     socketToGame.set(socket.id, game.code);
     socket.emit('gameCreated', {
@@ -100,9 +100,9 @@ io.on('connection', (socket) => {
   });
 
   // --- REJOINDRE UNE PARTIE ---
-  socket.on('joinGame', ({ code, playerName }) => {
+  socket.on('joinGame', ({ code, playerName, avatarIndex }) => {
     const upperCode = code.toUpperCase().trim();
-    const result = joinGame(upperCode, socket.id, playerName);
+    const result = joinGame(upperCode, socket.id, playerName, avatarIndex);
 
     if (result.error) {
       socket.emit('error', { message: result.error });
@@ -287,6 +287,9 @@ io.on('connection', (socket) => {
     const game = games.get(code);
     if (!game) return;
 
+    const disconnectedPlayer = game.players.find(p => p.id === socket.id);
+    const disconnectedName = disconnectedPlayer ? disconnectedPlayer.name : 'Joueur inconnu';
+
     const result = disconnectPlayer(game, socket.id);
     socketToGame.delete(socket.id);
 
@@ -296,15 +299,61 @@ io.on('connection', (socket) => {
     }
 
     if (result.notEnoughPlayers) {
+      clearPlayTimer(code);
       io.to(code).emit('gameOver', {
         gameState: getPublicGameState(game),
         reason: 'Pas assez de joueurs connectés',
       });
     } else {
-      io.to(code).emit('gameUpdated', getPublicGameState(game));
+      // Notifier les autres joueurs
+      io.to(code).emit('playerLeft', {
+        playerName: disconnectedName,
+        hostTransferred: result.hostTransferred,
+        judgeTransferred: result.judgeTransferred,
+      });
+
+      // Si le juge a changé pendant la phase de jeu, renvoyer l'état à tout le monde
+      if (result.judgeTransferred) {
+        clearPlayTimer(code);
+        if (game.state === 'judging') {
+          const submissions = getSubmissions(game);
+          io.to(code).emit('judgingPhase', {
+            gameState: getPublicGameState(game),
+            submissions,
+          });
+        } else if (game.state === 'playing') {
+          // Re-envoyer les mains et le nouvel état
+          game.players.forEach(player => {
+            if (player.connected) {
+              io.to(player.id).emit('newRound', {
+                gameState: getPublicGameState(game),
+                hand: player.hand,
+              });
+            }
+          });
+          startPlayTimer(code);
+        }
+      } else {
+        io.to(code).emit('gameUpdated', getPublicGameState(game));
+
+        // Vérifier si on est passé en judging suite à la déconnexion
+        if (game.state === 'judging') {
+          clearPlayTimer(code);
+          const submissions = getSubmissions(game);
+          io.to(code).emit('judgingPhase', {
+            gameState: getPublicGameState(game),
+            submissions,
+          });
+        }
+      }
+
+      // Si l'hôte a changé, notifier le nouveau host
+      if (result.hostTransferred) {
+        io.to(game.hostId).emit('youAreHost');
+      }
     }
 
-    console.log(`Joueur ${socket.id} déconnecté de ${code}`);
+    console.log(`${disconnectedName} déconnecté de ${code}`);
   });
 });
 
@@ -316,12 +365,12 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('╔══════════════════════════════════════════╗');
-  console.log('║       🃏 CARTES ABSURDES - Serveur       ║');
+  console.log('║      🃏 MINIMA ABSURDA - Serveur         ║');
   console.log('║──────────────────────────────────────────║');
   console.log(`║  Ouvre ton navigateur sur :               ║`);
   console.log(`║  -> http://localhost:${PORT}               ║`);
   console.log('║──────────────────────────────────────────║');
-  console.log('║  Partage ce lien à tes amis !            ║');
+  console.log('║  Partage ce lien à tes potes !           ║');
   console.log('╚══════════════════════════════════════════╝');
   console.log('');
 });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cartes Absurdes - Le jeu de cartes entre amis</title>
+  <title>Minima Absurda - Le jeu de cartes entre amis</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,17 @@
         <div class="logo-card black-card-logo">?</div>
         <div class="logo-card white-card-logo">!</div>
       </div>
-      <h1 class="game-title">CARTES<br>ABSURDES</h1>
-      <p class="game-subtitle">Le jeu de cartes le plus inapproprié entre amis</p>
+      <h1 class="game-title">MINIMA<br>ABSURDA</h1>
+      <p class="game-subtitle">Le jeu de cartes le plus inapproprié entre potes</p>
 
       <div class="home-form">
         <input type="text" id="player-name" placeholder="Ton pseudo (ex: Jean-Mi)" maxlength="20" autocomplete="off">
+
+        <!-- Avatar Selection -->
+        <div class="avatar-selector">
+          <label class="avatar-label">Choisis ton avatar :</label>
+          <div class="avatar-grid" id="avatar-grid"></div>
+        </div>
 
         <button id="btn-create" class="btn btn-primary" disabled>
           <span class="btn-icon">+</span> Créer une partie
@@ -134,6 +140,7 @@
 
       <!-- Timer -->
       <div class="timer-bar-container" id="timer-container" style="display:none;">
+        <span class="timer-icon">&#9201;</span>
         <div class="timer-bar">
           <div class="timer-fill" id="timer-fill"></div>
         </div>

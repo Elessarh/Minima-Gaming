@@ -29,7 +29,7 @@ function shuffle(array) {
 }
 
 // Crée une nouvelle partie
-function createGame(hostId, hostName) {
+function createGame(hostId, hostName, avatarIndex) {
   const code = generateRoomCode();
   const game = {
     code,
@@ -40,6 +40,7 @@ function createGame(hostId, hostName) {
       score: 0,
       hand: [],
       connected: true,
+      avatarIndex: avatarIndex || 0,
     }],
     state: 'lobby', // lobby | playing | judging | roundEnd | gameOver
     round: 0,
@@ -64,7 +65,7 @@ function createGame(hostId, hostName) {
 }
 
 // Rejoindre une partie
-function joinGame(code, playerId, playerName) {
+function joinGame(code, playerId, playerName, avatarIndex) {
   const game = games.get(code);
   if (!game) return { error: 'Partie introuvable. Vérifie le code !' };
   if (game.state !== 'lobby') return { error: 'La partie a déjà commencé !' };
@@ -77,6 +78,7 @@ function joinGame(code, playerId, playerName) {
     score: 0,
     hand: [],
     connected: true,
+    avatarIndex: avatarIndex || 0,
   });
   return { game };
 }
@@ -214,8 +216,13 @@ function nextRound(game) {
     return { gameOver: true };
   }
 
-  // Rotation du juge
-  game.judgeIndex = (game.judgeIndex + 1) % game.players.length;
+  // Rotation du juge (skip les déconnectés)
+  let newJudge = game.judgeIndex;
+  for (let attempt = 0; attempt < game.players.length; attempt++) {
+    newJudge = (newJudge + 1) % game.players.length;
+    if (game.players[newJudge].connected) break;
+  }
+  game.judgeIndex = newJudge;
 
   // Piocher une nouvelle carte noire
   game.currentBlackCard = drawBlackCard(game);
@@ -239,17 +246,9 @@ function nextRound(game) {
 // Supprimer un joueur déconnecté
 function disconnectPlayer(game, playerId) {
   const player = game.players.find(p => p.id === playerId);
-  if (player) {
-    player.connected = false;
-  }
+  if (!player) return { disconnected: true };
 
-  // Si c'est pendant le jeu, vérifier si on peut continuer
-  if (game.state === 'playing') {
-    const expectedSubmissions = game.players.filter((p, i) => i !== game.judgeIndex && p.connected).length;
-    if (game.submissions.size >= expectedSubmissions && expectedSubmissions > 0) {
-      game.state = 'judging';
-    }
-  }
+  player.connected = false;
 
   // Si tous les joueurs sont déconnectés, supprimer la partie
   const connectedPlayers = game.players.filter(p => p.connected);
@@ -258,13 +257,66 @@ function disconnectPlayer(game, playerId) {
     return { deleted: true };
   }
 
-  // Si moins de 3 joueurs connectés et partie en cours
-  if (connectedPlayers.length < 3 && game.state !== 'lobby') {
+  // Si moins de 2 joueurs connectés et partie en cours, terminer
+  if (connectedPlayers.length < 2 && game.state !== 'lobby') {
     game.state = 'gameOver';
     return { notEnoughPlayers: true };
   }
 
-  return { disconnected: true };
+  // Transférer l'hôte si nécessaire
+  let hostTransferred = false;
+  if (game.hostId === playerId) {
+    game.hostId = connectedPlayers[0].id;
+    hostTransferred = true;
+  }
+
+  // Si le joueur qui part était le juge en cours
+  let judgeTransferred = false;
+  const wasJudge = game.players[game.judgeIndex]?.id === playerId;
+
+  if (wasJudge && (game.state === 'playing' || game.state === 'judging')) {
+    judgeTransferred = true;
+    // Supprimer sa soumission s'il en avait une
+    game.submissions.delete(playerId);
+
+    // Trouver le prochain joueur connecté pour être juge
+    let newJudgeIndex = game.judgeIndex;
+    for (let attempt = 0; attempt < game.players.length; attempt++) {
+      newJudgeIndex = (newJudgeIndex + 1) % game.players.length;
+      if (game.players[newJudgeIndex].connected) break;
+    }
+    game.judgeIndex = newJudgeIndex;
+
+    // Supprimer la soumission du nouveau juge (il ne peut pas jouer et juger)
+    const newJudge = game.players[newJudgeIndex];
+    if (game.submissions.has(newJudge.id)) {
+      // Remettre la carte dans sa main
+      const returnedCard = game.submissions.get(newJudge.id);
+      newJudge.hand.push(returnedCard);
+      game.submissions.delete(newJudge.id);
+    }
+
+    // Réévaluer l'état : est-ce que tout le monde a soumis maintenant ?
+    if (game.state === 'playing') {
+      const expected = game.players.filter((p, i) => i !== game.judgeIndex && p.connected).length;
+      if (game.submissions.size >= expected && expected > 0) {
+        game.state = 'judging';
+      }
+    }
+
+    // Si on était en phase de jugement, repasser en judging avec le nouveau juge
+    // (le nouveau juge devra choisir)
+  }
+
+  // Si le joueur déconnecté avait pas encore soumis sa carte en phase playing
+  if (!wasJudge && game.state === 'playing') {
+    const expected = game.players.filter((p, i) => i !== game.judgeIndex && p.connected).length;
+    if (game.submissions.size >= expected && expected > 0) {
+      game.state = 'judging';
+    }
+  }
+
+  return { disconnected: true, hostTransferred, judgeTransferred };
 }
 
 // Reconnecter un joueur
@@ -317,6 +369,7 @@ function getPublicGameState(game) {
       score: p.score,
       connected: p.connected,
       hasSubmitted: game.submissions.has(p.id),
+      avatarIndex: p.avatarIndex,
     })),
     submissionCount: game.submissions.size,
     expectedCount: game.players.filter((p, i) => i !== game.judgeIndex && p.connected).length,

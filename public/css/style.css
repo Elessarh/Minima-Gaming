@@ -1,5 +1,5 @@
 /* ============================================================
-   CARTES ABSURDES - Styles
+   MINIMA ABSURDA - Styles
    Design fun, sombre, inspiré des jeux de cartes
    ============================================================ */
 
@@ -625,14 +625,17 @@ textarea:focus {
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  padding: 0 4px;
+  padding: 10px 16px;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.06);
 }
 
 .timer-bar {
   flex: 1;
-  height: 8px;
+  height: 10px;
   background: rgba(255,255,255,0.06);
-  border-radius: 4px;
+  border-radius: 5px;
   overflow: hidden;
 }
 
@@ -640,7 +643,7 @@ textarea:focus {
   height: 100%;
   width: 100%;
   background: linear-gradient(90deg, var(--accent), #ff6b81);
-  border-radius: 4px;
+  border-radius: 5px;
   transition: width 0.3s linear;
   box-shadow: 0 0 10px var(--accent-glow);
 }
@@ -663,11 +666,24 @@ textarea:focus {
 
 .timer-text {
   font-weight: 800;
-  font-size: 0.9rem;
-  min-width: 36px;
-  text-align: right;
+  font-size: 1.2rem;
+  min-width: 45px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  color: var(--white);
+}
+
+.timer-text.timer-text-warning {
+  color: var(--warning);
+}
+
+.timer-text.timer-text-critical {
+  color: var(--error);
+  animation: timerPulse 0.5s ease-in-out infinite;
+}
+
+.timer-icon {
+  font-size: 1.2rem;
 }
 
 /* --- SCOREBOARD --- */
@@ -1190,4 +1206,300 @@ textarea:focus {
     padding: 14px 24px;
     font-size: 1rem;
   }
+}
+
+/* ============================================================
+   AVATAR SELECTOR
+   ============================================================ */
+.avatar-selector {
+  margin: 8px 0;
+}
+
+.avatar-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.avatar-option {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,0.08);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar-option:hover {
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.avatar-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+  background: rgba(233, 69, 96, 0.15);
+}
+
+.avatar-option.selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(233, 69, 96, 0.1), transparent);
+  pointer-events: none;
+}
+
+.avatar-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.avatar-name {
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.avatar-option.selected .avatar-name {
+  color: var(--accent);
+}
+
+/* Avatar display in lobby & game */
+.player-avatar-img {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+/* Avatar in scoreboard */
+.score-avatar {
+  font-size: 1.1rem;
+  margin-right: 4px;
+}
+
+@media (max-width: 600px) {
+  .avatar-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .avatar-emoji {
+    font-size: 1.3rem;
+  }
+}
+
+/* ============================================================
+   ANIMATIONS - DEALER & CARDS
+   ============================================================ */
+
+/* Overlay du croupier qui distribue */
+.dealer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 150;
+  animation: dealerFadeIn 0.3s ease;
+}
+
+@keyframes dealerFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dealer-emoji {
+  font-size: 5rem;
+  animation: dealerBounce 0.8s ease infinite;
+  filter: drop-shadow(0 4px 20px rgba(255,215,0,0.4));
+}
+
+@keyframes dealerBounce {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-15px) rotate(2deg); }
+}
+
+.dealer-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  color: var(--gold);
+  margin-top: 16px;
+  text-shadow: 0 0 15px var(--gold-glow);
+  animation: dealerTextPulse 1s ease-in-out infinite;
+}
+
+@keyframes dealerTextPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Cartes qui volent pendant la distribution */
+.flying-card {
+  position: fixed;
+  width: 60px;
+  height: 85px;
+  border-radius: 10px;
+  z-index: 160;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+.flying-card-black {
+  background: var(--black-card-bg);
+  border: 2px solid #333;
+}
+
+.flying-card-white {
+  background: var(--white-card-bg);
+  border: 2px solid #ddd;
+}
+
+.flying-card-content {
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-weight: 800;
+}
+
+.flying-card-black .flying-card-content {
+  color: white;
+}
+
+.flying-card-white .flying-card-content {
+  color: #1a1a1a;
+}
+
+@keyframes flyCard {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+    transform: translate(var(--tx-mid), var(--ty-mid)) rotate(var(--rot-mid)) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(var(--tx-end), var(--ty-end)) rotate(var(--rot-end)) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx-end), var(--ty-end)) rotate(var(--rot-end)) scale(0.3);
+  }
+}
+
+/* Confettis pour le gagnant */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 140;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -20px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(720deg) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* Transition smooth entre les phases */
+.phase-transition {
+  animation: phaseSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes phaseSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Carte noire flip animation */
+.black-card-flip {
+  animation: blackCardFlip 0.6s ease;
+}
+
+@keyframes blackCardFlip {
+  0% { transform: perspective(800px) rotateY(90deg) scale(0.9); }
+  50% { transform: perspective(800px) rotateY(-10deg) scale(1.05); }
+  100% { transform: perspective(800px) rotateY(0deg) scale(1); }
+}
+
+/* Glow pulse pour la carte gagnante */
+.winner-glow {
+  animation: winnerGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes winnerGlow {
+  0%, 100% { box-shadow: 0 0 20px var(--gold-glow); }
+  50% { box-shadow: 0 0 40px var(--gold-glow), 0 0 60px rgba(255, 215, 0, 0.2); }
+}
+
+/* Shake animation for timer end */
+.shake {
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
 }
