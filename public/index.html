@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartes Absurdes - Le jeu de cartes entre amis</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- ============================================================ -->
+  <!-- ÉCRAN D'ACCUEIL                                              -->
+  <!-- ============================================================ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-container">
+      <div class="logo-section">
+        <div class="logo-card black-card-logo">?</div>
+        <div class="logo-card white-card-logo">!</div>
+      </div>
+      <h1 class="game-title">CARTES<br>ABSURDES</h1>
+      <p class="game-subtitle">Le jeu de cartes le plus inapproprié entre amis</p>
+
+      <div class="home-form">
+        <input type="text" id="player-name" placeholder="Ton pseudo (ex: Jean-Mi)" maxlength="20" autocomplete="off">
+
+        <button id="btn-create" class="btn btn-primary" disabled>
+          <span class="btn-icon">+</span> Créer une partie
+        </button>
+
+        <div class="separator"><span>ou</span></div>
+
+        <div class="join-row">
+          <input type="text" id="room-code" placeholder="Code (ex: ABC123)" maxlength="6" autocomplete="off">
+          <button id="btn-join" class="btn btn-secondary" disabled>Rejoindre</button>
+        </div>
+      </div>
+
+      <p class="footer-text">3 à 10 joueurs · Humour noir garanti · 18+</p>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ÉCRAN LOBBY                                                  -->
+  <!-- ============================================================ -->
+  <div id="screen-lobby" class="screen">
+    <div class="lobby-container">
+      <div class="lobby-header">
+        <h2>Salle d'attente</h2>
+        <div class="room-code-display">
+          <span class="room-code-label">Code :</span>
+          <span id="display-room-code" class="room-code-value">------</span>
+          <button id="btn-copy-code" class="btn-icon-small" title="Copier le code">📋</button>
+        </div>
+      </div>
+
+      <div class="lobby-players">
+        <h3>Joueurs (<span id="player-count">0</span>/10)</h3>
+        <ul id="player-list"></ul>
+      </div>
+
+      <div class="lobby-settings" id="host-settings" style="display:none;">
+        <h3>Options</h3>
+        <div class="setting-row">
+          <label>Nombre de rounds :</label>
+          <div class="round-selector">
+            <button id="btn-rounds-minus" class="btn-small">-</button>
+            <span id="rounds-display">10</span>
+            <button id="btn-rounds-plus" class="btn-small">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>Cartes personnalisées :</label>
+          <button id="btn-custom-cards" class="btn btn-small btn-outline">Ajouter</button>
+        </div>
+      </div>
+
+      <!-- Modal cartes personnalisées -->
+      <div id="custom-cards-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+          <h3>Ajouter des cartes</h3>
+          <div class="custom-tabs">
+            <button class="tab-btn active" data-tab="black">Cartes Noires (Questions)</button>
+            <button class="tab-btn" data-tab="white">Cartes Blanches (Réponses)</button>
+          </div>
+          <textarea id="custom-cards-input" placeholder="Une carte par ligne...&#10;Ex: Le secret de mon voisin : ____."></textarea>
+          <div class="modal-actions">
+            <button id="btn-add-custom" class="btn btn-primary">Ajouter</button>
+            <button id="btn-close-modal" class="btn btn-outline">Fermer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-start" class="btn btn-primary btn-large" style="display:none;">
+          Lancer la partie !
+        </button>
+        <p id="waiting-message" class="waiting-text">En attente de l'hôte...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ÉCRAN DE JEU                                                 -->
+  <!-- ============================================================ -->
+  <div id="screen-game" class="screen">
+    <div class="game-container">
+      <!-- Header avec infos -->
+      <div class="game-header">
+        <div class="game-info">
+          <span class="round-info">Round <span id="current-round">1</span>/<span id="max-rounds">10</span></span>
+          <span class="judge-info">Juge : <span id="judge-name">...</span></span>
+        </div>
+        <div class="scoreboard-toggle">
+          <button id="btn-scores" class="btn-icon-small" title="Scores">🏆</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard popup -->
+      <div id="scoreboard" class="scoreboard" style="display:none;">
+        <h3>Classement</h3>
+        <ul id="score-list"></ul>
+      </div>
+
+      <!-- Carte noire (question) -->
+      <div class="black-card-area">
+        <div class="black-card" id="black-card">
+          <p class="black-card-text">Chargement...</p>
+        </div>
+      </div>
+
+      <!-- Zone d'état -->
+      <div class="game-status" id="game-status">
+        <p>Choisis ta meilleure carte !</p>
+      </div>
+
+      <!-- Zone de submissions (jugement) -->
+      <div id="submissions-area" class="submissions-area" style="display:none;">
+        <h3 id="submissions-title">Réponses des joueurs</h3>
+        <div id="submissions-list" class="submissions-list"></div>
+      </div>
+
+      <!-- Main du joueur -->
+      <div class="hand-area" id="hand-area">
+        <div class="hand-label">Ta main</div>
+        <div class="hand-cards" id="hand-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ÉCRAN RÉSULTAT DU ROUND                                     -->
+  <!-- ============================================================ -->
+  <div id="screen-round-result" class="screen">
+    <div class="result-container">
+      <h2 class="result-title">Le juge a choisi !</h2>
+      <div class="result-cards">
+        <div class="black-card result-black" id="result-black-card">
+          <p class="black-card-text">...</p>
+        </div>
+        <div class="white-card result-white" id="result-white-card">
+          <p class="white-card-text">...</p>
+        </div>
+      </div>
+      <div class="winner-announce">
+        <p class="winner-name" id="round-winner-name">...</p>
+        <p class="winner-label">remporte ce round !</p>
+      </div>
+      <button id="btn-next-round" class="btn btn-primary btn-large" style="display:none;">
+        Round suivant
+      </button>
+      <p id="next-round-wait" class="waiting-text">L'hôte lance le prochain round...</p>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ÉCRAN FIN DE PARTIE                                          -->
+  <!-- ============================================================ -->
+  <div id="screen-game-over" class="screen">
+    <div class="gameover-container">
+      <h2 class="gameover-title">Partie terminée !</h2>
+      <div class="gameover-crown">👑</div>
+      <p class="gameover-winner" id="final-winner-name">...</p>
+      <p class="gameover-subtitle">est le/la plus drôle !</p>
+
+      <div class="final-scores">
+        <h3>Classement final</h3>
+        <ol id="final-score-list"></ol>
+      </div>
+
+      <button id="btn-play-again" class="btn btn-primary btn-large" style="display:none;">
+        Rejouer !
+      </button>
+      <button id="btn-back-home" class="btn btn-outline">Retour à l'accueil</button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TOAST NOTIFICATION                                           -->
+  <!-- ============================================================ -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>

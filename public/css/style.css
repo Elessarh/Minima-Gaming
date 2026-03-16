@@ -1,0 +1,957 @@
+/* ============================================================
+   CARTES ABSURDES - Styles
+   Design fun, sombre, inspiré des jeux de cartes
+   ============================================================ */
+
+/* --- RESET & BASE --- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-dark: #1a1a2e;
+  --bg-card: #16213e;
+  --accent: #e94560;
+  --accent-hover: #ff6b81;
+  --gold: #ffd700;
+  --white: #eee;
+  --text: #ccc;
+  --text-dim: #888;
+  --black-card-bg: #111;
+  --white-card-bg: #fafafa;
+  --success: #2ecc71;
+  --error: #e74c3c;
+  --radius: 16px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-dark);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+body {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+}
+
+/* --- SCREENS --- */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.screen.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   ÉCRAN D'ACCUEIL
+   ============================================================ */
+.home-container {
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+}
+
+.logo-section {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.logo-card {
+  width: 70px;
+  height: 95px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 800;
+  animation: cardFloat 3s ease-in-out infinite;
+}
+
+.black-card-logo {
+  background: var(--black-card-bg);
+  color: var(--white);
+  border: 2px solid #333;
+  animation-delay: 0s;
+}
+
+.white-card-logo {
+  background: var(--white-card-bg);
+  color: var(--black-card-bg);
+  border: 2px solid #ddd;
+  animation-delay: 0.5s;
+}
+
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+.game-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 3.2rem;
+  line-height: 1.1;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.game-subtitle {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  margin-bottom: 32px;
+}
+
+.home-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+input[type="text"] {
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 1rem;
+  color: var(--white);
+  font-family: 'Nunito', sans-serif;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+input[type="text"]::placeholder {
+  color: var(--text-dim);
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.separator::before,
+.separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+}
+
+.join-row input {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.footer-text {
+  margin-top: 24px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+/* --- BOUTONS --- */
+.btn {
+  padding: 14px 24px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #c0392b);
+  color: white;
+  box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(233, 69, 96, 0.5);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.1);
+  color: var(--white);
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255,255,255,0.15);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-large {
+  padding: 18px 36px;
+  font-size: 1.2rem;
+}
+
+.btn-small {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  border-radius: 10px;
+}
+
+.btn-icon {
+  margin-right: 8px;
+  font-size: 1.2em;
+}
+
+.btn-icon-small {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-icon-small:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* ============================================================
+   LOBBY
+   ============================================================ */
+.lobby-container {
+  max-width: 540px;
+  width: 100%;
+}
+
+.lobby-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.lobby-header h2 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  margin-bottom: 12px;
+}
+
+.room-code-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.05);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: 2px dashed rgba(255,255,255,0.15);
+}
+
+.room-code-label {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.room-code-value {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  letter-spacing: 6px;
+  color: var(--gold);
+}
+
+.lobby-players {
+  margin-bottom: 20px;
+}
+
+.lobby-players h3 {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.player-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  margin-bottom: 6px;
+  transition: background 0.2s;
+  list-style: none;
+}
+
+.player-item.player-me {
+  background: rgba(233, 69, 96, 0.15);
+  border: 1px solid rgba(233, 69, 96, 0.3);
+}
+
+.player-item.player-disconnected {
+  opacity: 0.4;
+}
+
+.player-avatar {
+  font-size: 1.5rem;
+}
+
+.player-name-text {
+  flex: 1;
+  font-weight: 600;
+}
+
+.host-badge {
+  background: var(--gold);
+  color: #111;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.dc-badge {
+  background: var(--error);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.lobby-settings {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.lobby-settings h3 {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.round-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.round-selector span {
+  font-weight: 800;
+  font-size: 1.2rem;
+  min-width: 30px;
+  text-align: center;
+}
+
+.lobby-actions {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.waiting-text {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* --- MODAL --- */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-content {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: var(--shadow);
+}
+
+.modal-content h3 {
+  margin-bottom: 16px;
+  font-family: 'Fredoka One', cursive;
+}
+
+.custom-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px;
+  border: 2px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: 'Nunito', sans-serif;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--white);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  resize: vertical;
+  margin-bottom: 12px;
+  outline: none;
+}
+
+textarea:focus {
+  border-color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ============================================================
+   ÉCRAN DE JEU
+   ============================================================ */
+.game-container {
+  max-width: 700px;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 40px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  margin-bottom: 16px;
+}
+
+.game-info {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.round-info {
+  background: rgba(255,255,255,0.05);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.judge-info {
+  background: rgba(233, 69, 96, 0.15);
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--accent);
+}
+
+/* --- SCOREBOARD --- */
+.scoreboard {
+  position: fixed;
+  top: 60px;
+  right: 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 200px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.scoreboard h3 {
+  font-size: 0.9rem;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.scoreboard li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  list-style: none;
+}
+
+/* --- CARTE NOIRE --- */
+.black-card-area {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.black-card {
+  background: var(--black-card-bg);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  max-width: 380px;
+  width: 100%;
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #333;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.black-card::before {
+  content: '?';
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 1.4rem;
+  opacity: 0.15;
+  font-weight: 800;
+}
+
+.black-card-text {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  color: white;
+}
+
+.card-enter {
+  animation: cardEnter 0.5s ease;
+}
+
+@keyframes cardEnter {
+  from { transform: scale(0.8) rotateY(90deg); opacity: 0; }
+  to { transform: scale(1) rotateY(0); opacity: 1; }
+}
+
+/* --- STATUT --- */
+.game-status {
+  text-align: center;
+  margin-bottom: 16px;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.status-judge {
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 1.1rem;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* --- SOUMISSIONS --- */
+.submissions-area {
+  margin-bottom: 20px;
+}
+
+.submissions-area h3 {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+
+.submissions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* --- CARTES BLANCHES --- */
+.white-card {
+  background: var(--white-card-bg);
+  border-radius: 14px;
+  padding: 18px 16px;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e0e0e0;
+  transition: all 0.2s;
+  animation: cardSlideUp 0.4s ease both;
+}
+
+@keyframes cardSlideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.white-card-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: #222;
+}
+
+.submission-card.clickable {
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.submission-card.clickable:hover {
+  transform: translateY(-5px) scale(1.03);
+  border-color: var(--accent);
+  box-shadow: 0 8px 25px rgba(233, 69, 96, 0.3);
+}
+
+/* --- MAIN DU JOUEUR --- */
+.hand-area {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.hand-label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.hand-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.hand-card {
+  cursor: pointer;
+  border: 2px solid transparent;
+  min-height: 100px;
+}
+
+.hand-card:hover {
+  transform: translateY(-8px) scale(1.05);
+  border-color: var(--accent);
+  box-shadow: 0 12px 30px rgba(233, 69, 96, 0.25);
+}
+
+/* ============================================================
+   RÉSULTAT DU ROUND
+   ============================================================ */
+.result-container {
+  text-align: center;
+  max-width: 500px;
+  width: 100%;
+}
+
+.result-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.8rem;
+  margin-bottom: 24px;
+  color: var(--gold);
+}
+
+.result-cards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.result-black {
+  max-width: 360px;
+  width: 100%;
+  animation: cardEnter 0.5s ease;
+}
+
+.result-white {
+  max-width: 300px;
+  width: 100%;
+  animation: cardEnter 0.5s ease 0.2s both;
+  border: 3px solid var(--gold) !important;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.winner-announce {
+  margin-bottom: 24px;
+}
+
+.winner-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  color: var(--accent);
+  animation: winnerBounce 0.6s ease;
+}
+
+.winner-label {
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+@keyframes winnerBounce {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ============================================================
+   FIN DE PARTIE
+   ============================================================ */
+.gameover-container {
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+}
+
+.gameover-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.gameover-crown {
+  font-size: 4rem;
+  animation: crownBounce 1s ease infinite;
+}
+
+@keyframes crownBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.gameover-winner {
+  font-family: 'Fredoka One', cursive;
+  font-size: 2.2rem;
+  color: var(--gold);
+  margin: 10px 0 4px;
+}
+
+.gameover-subtitle {
+  color: var(--text-dim);
+  margin-bottom: 24px;
+}
+
+.final-scores {
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.final-scores h3 {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.final-scores li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+  list-style: none;
+}
+
+.final-scores li.first-place {
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.final-scores .rank {
+  font-size: 1.2rem;
+  min-width: 30px;
+}
+
+.final-scores .name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.final-scores .score {
+  color: var(--gold);
+  font-weight: 800;
+}
+
+.gameover-container .btn {
+  margin: 6px;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 200;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.toast-show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-success {
+  background: var(--success);
+  color: white;
+}
+
+.toast-error {
+  background: var(--error);
+  color: white;
+}
+
+.toast-info {
+  background: var(--bg-card);
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 600px) {
+  .game-title {
+    font-size: 2.4rem;
+  }
+
+  .hand-cards {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+
+  .white-card {
+    padding: 14px 12px;
+    min-height: 90px;
+  }
+
+  .white-card-text {
+    font-size: 0.8rem;
+  }
+
+  .black-card {
+    padding: 20px 18px;
+    min-height: 130px;
+  }
+
+  .black-card-text {
+    font-size: 1rem;
+  }
+
+  .submissions-list {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .room-code-value {
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .screen {
+    padding: 12px;
+  }
+
+  .game-title {
+    font-size: 2rem;
+  }
+
+  .btn-large {
+    padding: 14px 24px;
+    font-size: 1rem;
+  }
+}
